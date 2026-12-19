@@ -1,0 +1,687 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Mi calendario de entrenamiento</title>
+
+<style>
+:root {
+  --bg: #0b1220;
+  --panel: #131e30;
+  --text: #edf3fb;
+  --muted: #a8b6ca;
+  --line: #2a3a52;
+  --accent: #71d6a0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+main {
+  max-width: 950px;
+  margin: auto;
+}
+
+header {
+  background: #17283c;
+  border: 1px solid var(--line);
+  padding: 25px;
+  border-radius: 20px;
+}
+
+h1 {
+  margin-top: 0;
+  font-size: 28px;
+}
+
+.subtitle {
+  color: var(--muted);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.stat {
+  background: #0b1727;
+  padding: 15px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 25px;
+  color: var(--accent);
+}
+
+.stat span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.progress-container {
+  background: #29384d;
+  height: 12px;
+  border-radius: 20px;
+  margin-top: 20px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width .3s;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 25px 0;
+}
+
+button {
+  border: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.reset {
+  background: var(--accent);
+  color: #092016;
+}
+
+.clear {
+  background: #29384d;
+  color: white;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.day {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 18px;
+  border-radius: 16px;
+}
+
+.day h2 {
+  margin: 0;
+}
+
+.focus {
+  margin: 5px 0;
+  font-weight: bold;
+}
+
+.time {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tag {
+  display: inline-block;
+  margin: 10px 0;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #243a50;
+  color: #b9d5ff;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.rest .tag {
+  background: #293247;
+  color: #c4cce0;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 12px 0;
+}
+
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+  cursor: pointer;
+}
+
+.task input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.task label {
+  cursor: pointer;
+}
+
+.task input:checked + label {
+  text-decoration: line-through;
+  color: #8493a7;
+}
+
+.exercise {
+  display: block;
+}
+
+.reps {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 3px;
+}
+
+.info {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 20px;
+  margin-top: 25px;
+  color: var(--muted);
+}
+
+.info h3 {
+  color: var(--text);
+}
+
+footer {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 20px;
+}
+
+@media(max-width:650px) {
+  body {
+    padding: 12px;
+  }
+
+  .calendar {
+    grid-template-columns: 1fr;
+  }
+
+  .stats {
+    gap: 6px;
+  }
+
+  .stat {
+    padding: 10px 5px;
+  }
+
+  .stat strong {
+    font-size: 20px;
+  }
+
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .toolbar button {
+    flex: 1;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<header>
+  <h1>🏋️ Mi calendario de entrenamiento</h1>
+
+  <p class="subtitle">
+    Mi rutina personalizada de entrenamiento en casa.
+    Marca tus ejercicios y sigue tu progreso semanal.
+  </p>
+
+  <div class="stats">
+
+    <div class="stat">
+      <strong id="percentage">0%</strong>
+      <span>Completado</span>
+    </div>
+
+    <div class="stat">
+      <strong id="completed">0/24</strong>
+      <span>Actividades</span>
+    </div>
+
+    <div class="stat">
+      <strong id="week">1</strong>
+      <span>Semana actual</span>
+    </div>
+
+  </div>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="progress"></div>
+  </div>
+
+  <p id="saveStatus" class="subtitle">
+    Progreso guardado automáticamente.
+  </p>
+</header>
+
+<div class="toolbar">
+
+  <h2 id="weekTitle">Semana 1</h2>
+
+  <button class="clear" onclick="clearWeek()">
+    Desmarcar
+  </button>
+
+  <button class="reset" onclick="nextWeek()">
+    ↻ Reiniciar semana
+  </button>
+
+</div>
+
+<section class="calendar" id="calendar"></section>
+
+<section class="info">
+
+  <h3>📌 Consejos importantes</h3>
+
+  <ul>
+    <li>Calienta durante 5 minutos.</li>
+    <li>Utiliza una mochila ligera y bien cerrada.</li>
+    <li>Descansa entre 60 y 90 segundos entre series.</li>
+    <li>Los miércoles y domingos son días de descanso.</li>
+    <li>Come variado y mantente hidratado.</li>
+    <li>Procura dormir entre 8 y 10 horas.</li>
+    <li>Detén el ejercicio si sientes dolor o mareos.</li>
+  </ul>
+
+  <p>
+    Recuerda: tu objetivo es desarrollar fuerza,
+    coordinación y hábitos saludables sin forzar tu cuerpo.
+  </p>
+
+</section>
+
+<footer>
+  Tus datos se guardan localmente en este navegador.
+  Si borras sus datos, el progreso podría perderse.
+</footer>
+
+</main>
+
+<script>
+
+// ==================================
+// CONFIGURACIÓN DE LA RUTINA
+// ==================================
+
+const days = [
+
+{
+  name: "Lunes",
+  focus: "Pecho, hombros y tríceps",
+  time: "4:15 - 4:55 p. m.",
+  tasks: [
+    ["Flexiones", "3 × 6-12"],
+    ["Flexiones con rodillas apoyadas", "2 × 8-12"],
+    ["Flexiones tipo pica", "2 × 6-8"],
+    ["Flexiones cerradas adaptadas", "2 × 6-10"]
+  ]
+},
+
+{
+  name: "Martes",
+  focus: "Piernas y abdomen",
+  time: "4:15 - 4:55 p. m.",
+  tasks: [
+    ["Sentadillas", "3 × 12"],
+    ["Zancadas alternas", "2 × 8 por pierna"],
+    ["Puente de glúteos", "3 × 12"],
+    ["Elevaciones de talones", "2 × 15"],
+    ["Plancha abdominal", "3 × 20-30 segundos"]
+  ]
+},
+
+{
+  name: "Miércoles",
+  focus: "Descanso",
+  time: "Día ocupado",
+  rest: true,
+  tasks: [
+    ["Descansar del entrenamiento", "Recuperación"],
+    ["Comer bien y beber agua", "Hábitos saludables"]
+  ]
+},
+
+{
+  name: "Jueves",
+  focus: "Espalda y bíceps",
+  time: "4:15 - 4:55 p. m.",
+  tasks: [
+    ["Remo inclinado con mochila", "3 × 10-12"],
+    ["Curl de bíceps con mochila", "2 × 10-12"],
+    ["Pájaros sin peso", "2 × 12"],
+    ["Bird-dog", "2 × 8 por lado"]
+  ]
+},
+
+{
+  name: "Viernes",
+  focus: "Cuerpo completo",
+  time: "4:15 - 4:55 p. m.",
+  tasks: [
+    ["Flexiones adaptadas", "2 × 8-10"],
+    ["Sentadillas", "2 × 12"],
+    ["Remo con mochila", "2 × 12"],
+    ["Puente de glúteos", "2 × 12"],
+    ["Plancha abdominal", "2 × 20-30 segundos"]
+  ]
+},
+
+{
+  name: "Sábado",
+  focus: "Actividad ligera opcional",
+  time: "20-30 minutos",
+  tasks: [
+    ["Caminar o practicar deporte", "20-30 minutos"],
+    ["Movilidad suave", "5 minutos"]
+  ]
+},
+
+{
+  name: "Domingo",
+  focus: "Descanso total",
+  time: "Recuperación",
+  rest: true,
+  tasks: [
+    ["Descansar", "Sin rutina obligatoria"],
+    ["Preparar la próxima semana", "Opcional"]
+  ]
+}
+
+];
+
+// ==================================
+// GUARDADO Y RECUPERACIÓN
+// ==================================
+
+const STORAGE_KEY = "entrenamientoCasa_v1";
+
+let state = {
+  week: 1,
+  checked: {}
+};
+
+function loadData() {
+
+  try {
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (saved) {
+
+      const data = JSON.parse(saved);
+
+      if (data && typeof data === "object") {
+        state.week = Math.max(1, Number(data.week) || 1);
+        state.checked = data.checked || {};
+      }
+
+    }
+
+  } catch (error) {
+
+    console.error("Error al recuperar datos:", error);
+
+  }
+
+}
+
+function saveData() {
+
+  try {
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(state)
+    );
+
+    document.getElementById("saveStatus").textContent =
+      "✓ Progreso guardado automáticamente.";
+
+  } catch (error) {
+
+    document.getElementById("saveStatus").textContent =
+      "No se pudo guardar el progreso.";
+
+  }
+
+}
+
+// ==================================
+// CREAR CALENDARIO
+// ==================================
+
+function renderCalendar() {
+
+  const calendar = document.getElementById("calendar");
+
+  calendar.innerHTML = "";
+
+  days.forEach((day, dayIndex) => {
+
+    const card = document.createElement("article");
+
+    card.className = "day" + (day.rest ? " rest" : "");
+
+    const title = document.createElement("h2");
+    title.textContent = day.name;
+
+    const focus = document.createElement("p");
+    focus.className = "focus";
+    focus.textContent = day.focus;
+
+    const time = document.createElement("p");
+    time.className = "time";
+    time.textContent = day.time;
+
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = day.rest
+      ? "DESCANSO"
+      : dayIndex === 5
+        ? "OPCIONAL"
+        : "ENTRENAMIENTO";
+
+    card.append(title, focus, time, tag);
+
+    const separator = document.createElement("hr");
+    card.appendChild(separator);
+
+    day.tasks.forEach((task, taskIndex) => {
+
+      const row = document.createElement("div");
+      row.className = "task";
+
+      const checkbox = document.createElement("input");
+
+      checkbox.type = "checkbox";
+
+      checkbox.id = `task-${dayIndex}-${taskIndex}`;
+
+      const key = `${dayIndex}-${taskIndex}`;
+
+      checkbox.checked = !!state.checked[key];
+
+      const label = document.createElement("label");
+
+      label.htmlFor = checkbox.id;
+
+      const exercise = document.createElement("span");
+
+      exercise.className = "exercise";
+      exercise.textContent = task[0];
+
+      const reps = document.createElement("span");
+
+      reps.className = "reps";
+      reps.textContent = task[1];
+
+      label.append(exercise, reps);
+
+      checkbox.addEventListener("change", () => {
+
+        state.checked[key] = checkbox.checked;
+
+        saveData();
+
+        updateProgress();
+
+      });
+
+      row.append(checkbox, label);
+
+      card.appendChild(row);
+
+    });
+
+    calendar.appendChild(card);
+
+  });
+
+  updateProgress();
+
+}
+
+// ==================================
+// ACTUALIZAR PORCENTAJE
+// ==================================
+
+function updateProgress() {
+
+  let total = 0;
+  let completed = 0;
+
+  days.forEach((day, dayIndex) => {
+
+    day.tasks.forEach((task, taskIndex) => {
+
+      total++;
+
+      const key = `${dayIndex}-${taskIndex}`;
+
+      if (state.checked[key]) {
+        completed++;
+      }
+
+    });
+
+  });
+
+  const percentage = Math.round(
+    (completed / total) * 100
+  );
+
+  document.getElementById("percentage").textContent =
+    percentage + "%";
+
+  document.getElementById("completed").textContent =
+    `${completed}/${total}`;
+
+  document.getElementById("week").textContent =
+    state.week;
+
+  document.getElementById("weekTitle").textContent =
+    "Semana " + state.week;
+
+  document.getElementById("progress").style.width =
+    percentage + "%";
+
+}
+
+// ==================================
+// REINICIAR PARA LA PRÓXIMA SEMANA
+// ==================================
+
+function nextWeek() {
+
+  const confirmation = confirm(
+    "¿Quieres terminar esta semana y comenzar la siguiente?"
+  );
+
+  if (!confirmation) return;
+
+  state.week++;
+
+  state.checked = {};
+
+  saveData();
+
+  renderCalendar();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}
+
+// ==================================
+// DESMARCAR SIN CAMBIAR DE SEMANA
+// ==================================
+
+function clearWeek() {
+
+  const confirmation = confirm(
+    "¿Quieres desmarcar todas las actividades?"
+  );
+
+  if (!confirmation) return;
+
+  state.checked = {};
+
+  saveData();
+
+  renderCalendar();
+
+}
+
+// ==================================
+// INICIAR APLICACIÓN
+// ==================================
+
+loadData();
+
+renderCalendar();
+
+</script>
+
+</body>
+</html>
